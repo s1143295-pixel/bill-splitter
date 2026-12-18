@@ -1,0 +1,661 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大學生智慧分帳計算機</title>
+<style>
+  /* ===== 基本樣式（手機優先） ===== */
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #3b6cf6;
+    --primary-dark: #2c52c7;
+    --good: #16794c;
+    --bad: #b42318;
+    --line: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 16px; }
+
+  /* 標題區 */
+  header {
+    background: linear-gradient(135deg, #3b6cf6, #6a4cf0);
+    color: #fff;
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 14px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  header p { margin: 0; opacity: .92; font-size: .95rem; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .card h3 { margin: 16px 0 8px; font-size: 1rem; }
+
+  details summary { cursor: pointer; font-weight: 600; }
+  details ol { margin: 8px 0 0; padding-left: 22px; color: var(--muted); font-size: .93rem; }
+
+  /* 表單元件 */
+  label.field { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid #bcd0ff; border-color: var(--primary); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+  button {
+    font-size: .95rem;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  button:hover { background: var(--primary-dark); }
+  button.ghost { background: #eef2ff; color: var(--primary-dark); }
+  button.ghost:hover { background: #e0e7ff; }
+  button.danger { background: #fee4e2; color: var(--bad); }
+  button.danger:hover { background: #fecdca; }
+  button.small { padding: 4px 10px; font-size: .82rem; }
+  .row button { flex: 0 0 auto; }
+  .row input { flex: 1; }
+
+  /* 成員標籤 */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; min-height: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eef2ff; color: var(--primary-dark);
+    padding: 4px 6px 4px 12px; border-radius: 999px; font-size: .93rem;
+  }
+  .chip button {
+    padding: 0 8px; background: transparent; color: var(--primary-dark);
+    font-size: 1.1rem; line-height: 1.4; border-radius: 999px;
+  }
+  .chip button:hover { background: #c7d2fe; }
+
+  /* 參與者勾選 */
+  .parts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .parts label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+    cursor: pointer; font-size: .95rem; user-select: none;
+  }
+  .parts label:has(input:checked) { background: #eef2ff; border-color: #a5b8ff; }
+
+  .msg { font-size: .88rem; min-height: 1.2em; margin-top: 6px; }
+  .msg.err { color: var(--bad); }
+  .msg.ok { color: var(--good); }
+  .hint { font-size: .85rem; color: var(--muted); }
+
+  /* 表格 */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.wrap { white-space: normal; min-width: 120px; }
+  .pos { color: var(--good); font-weight: 600; }
+  .neg { color: var(--bad); font-weight: 600; }
+  .empty { color: var(--muted); text-align: center; padding: 14px 0; }
+
+  /* 轉帳建議 */
+  .transfer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 8px; background: #fafbff;
+  }
+  .transfer .amt { font-weight: 700; font-size: 1.05rem; }
+  .note-box {
+    background: #fff8e6; border: 1px solid #f5dfa0; color: #7a5b00;
+    padding: 8px 12px; border-radius: 10px; font-size: .88rem; margin-top: 10px;
+  }
+  .note-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 6px 0 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 標題區 ===== -->
+  <header>
+    <h1>💸 大學生智慧分帳計算機</h1>
+    <p>出遊、分租都好用：算清楚誰墊多少、誰該付多少，並把轉帳次數降到最少。</p>
+  </header>
+
+  <!-- ===== 使用說明 ===== -->
+  <section class="card">
+    <details open>
+      <summary>📖 使用說明</summary>
+      <ol>
+        <li>先在「成員名單」加入所有人的名字。</li>
+        <li>在「新增消費」填入項目、金額、誰先付錢，並勾選有參與分攤的人（預設全選）。</li>
+        <li>下方「結算結果」會即時更新，顯示每人多退少補與最少轉帳建議。</li>
+        <li>按「複製結算結果」，直接貼到 LINE 群組即可。</li>
+        <li>資料只存在你的瀏覽器（不會上傳），重新整理後仍會保留。</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- ===== 輸入表單：成員 ===== -->
+  <section class="card">
+    <h2>👥 成員名單</h2>
+    <div class="row">
+      <input type="text" id="memberName" placeholder="輸入名字，例如：小明" maxlength="12" autocomplete="off">
+      <button type="button" id="addMemberBtn">新增成員</button>
+    </div>
+    <div class="msg" id="memberMsg"></div>
+    <div class="chips" id="memberChips"></div>
+  </section>
+
+  <!-- ===== 輸入表單：消費 ===== -->
+  <section class="card">
+    <h2>🧾 新增消費</h2>
+    <form id="expenseForm" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label class="field" for="expName">消費項目</label>
+          <input type="text" id="expName" placeholder="例如：民宿、晚餐" maxlength="30">
+        </div>
+        <div>
+          <label class="field" for="expAmount">金額（整數，元）</label>
+          <input type="number" id="expAmount" placeholder="例如：1200" min="1" max="9999999" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label class="field" for="expPayer">誰先付錢</label>
+        <select id="expPayer"></select>
+      </div>
+      <label class="field">參與分攤的人（取消勾選＝不分攤）</label>
+      <div class="parts" id="expParts"></div>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="ghost small" id="selAllBtn">全選</button>
+        <button type="button" class="ghost small" id="selNoneBtn">全不選</button>
+      </div>
+      <div class="actions">
+        <button type="submit">＋ 加入這筆消費</button>
+        <button type="button" class="ghost" id="demoBtn">載入範例資料</button>
+      </div>
+      <div class="msg" id="expMsg"></div>
+    </form>
+
+    <h3>📋 消費明細</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>項目</th><th class="num">金額</th><th>付款人</th><th>分攤者</th><th></th></tr>
+        </thead>
+        <tbody id="expenseBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 結果顯示區 ===== -->
+  <section class="card" id="resultCard">
+    <h2>📊 結算結果</h2>
+    <div id="resultArea"></div>
+  </section>
+
+  <footer>資料僅儲存在本機瀏覽器，不會傳送到任何伺服器。</footer>
+</div>
+
+<script>
+/* =====================================================================
+ * 大學生智慧分帳計算機
+ * 純前端單一 HTML，無後端、無登入。
+ * ===================================================================== */
+
+// ===LOGIC_START===
+/* ---------- 核心運算（純函式，不碰畫面，方便驗算） ---------- */
+
+/**
+ * 計算單筆消費的每人分攤額。
+ * 不對每人各自四捨五入（那樣加總會對不上原金額），
+ * 而是先「整數均分」，剩下的餘數 1 元 1 元分給部分參與者。
+ * 零頭優先分給「目前累計多分攤次數最少」的人（次數相同時，先給這筆的付款人，
+ * 再依成員順序），讓整體分攤額盡量相同，避免出現多餘的 1 元轉帳。
+ * @param {{amount:number, parts:number[]}} exp 消費
+ * @param {number[]} orderedParts 依成員順序排好的參與者 id
+ * @param {Object} extraCount 每人目前累計「多分攤零頭」的次數（會被這個函式更新）
+ * @returns {{shares:Object, remainder:number, extraIds:number[], base:number}}
+ */
+function splitExpense(exp, orderedParts, extraCount) {
+  const n = orderedParts.length;
+  const base = Math.floor(exp.amount / n);   // 每人至少分攤的整數金額
+  const remainder = exp.amount - base * n;   // 除不盡的餘數（0 ~ n-1 元）
+  const shares = {};
+  orderedParts.forEach(id => { shares[id] = base; });
+
+  // 排序候選人：累計多分攤次數少的優先 → 付款人優先 → 成員順序
+  const ranked = orderedParts
+    .map((id, k) => ({ id, k, cnt: extraCount[id] || 0, isPayer: id === exp.payer ? 0 : 1 }))
+    .sort((a, b) => a.cnt - b.cnt || a.isPayer - b.isPayer || a.k - b.k);
+
+  // 前 remainder 位各多分攤 1 元，並記錄累計次數
+  const extraIds = [];
+  for (let j = 0; j < remainder; j++) {
+    const id = ranked[j].id;
+    shares[id] += 1;
+    extraCount[id] = (extraCount[id] || 0) + 1;
+    extraIds.push(id);
+  }
+  // 讓說明文字依成員順序顯示
+  extraIds.sort((a, b) => orderedParts.indexOf(a) - orderedParts.indexOf(b));
+  return { shares, remainder, extraIds, base };
+}
+
+/**
+ * 計算全部成員的「總墊付、應分攤、淨額」與備註。
+ * 淨額 = 總墊付 − 應分攤；正數＝該收錢，負數＝該付錢。
+ */
+function computeBalances(members, expenses) {
+  const rows = {};
+  members.forEach(m => { rows[m.id] = { id: m.id, name: m.name, paid: 0, owed: 0, net: 0 }; });
+  const nameOf = id => (rows[id] ? rows[id].name : '?');
+  const notes = [];
+  let total = 0;
+  const extraCount = {};   // 每人累計「多分攤 1 元零頭」的次數
+
+  expenses.forEach((exp, i) => {
+    // 依成員名單順序整理參與者（並濾掉已不存在的人）
+    const parts = members.filter(m => exp.parts.includes(m.id)).map(m => m.id);
+    if (!parts.length || !rows[exp.payer]) return;
+    total += exp.amount;
+    rows[exp.payer].paid += exp.amount;
+    const r = splitExpense(exp, parts, extraCount);
+    parts.forEach(id => { rows[id].owed += r.shares[id]; });
+    if (r.remainder > 0) {
+      const exact = (exp.amount / parts.length).toFixed(2);
+      notes.push(
+        `「${exp.name}」${exp.amount} ÷ ${parts.length} ＝ ${exact}，` +
+        `每人先分攤 ${r.base} 元，餘 ${r.remainder} 元由 ` +
+        `${r.extraIds.map(nameOf).join('、')} ${r.extraIds.length > 1 ? '各' : ''}多分攤 1 元。`
+      );
+    }
+  });
+
+  const list = members.map(m => {
+    const r = rows[m.id];
+    r.net = r.paid - r.owed;
+    return r;
+  });
+  return { rows: list, notes, total };
+}
+
+/**
+ * 最少轉帳建議（貪婪法）：
+ * 每次讓「欠最多的人」付給「該收最多的人」，金額取兩者較小者。
+ * 每一輪至少讓一人歸零，因此轉帳筆數 ≤ 有餘額的人數 − 1。
+ */
+function computeTransfers(rows) {
+  const creditors = rows.filter(r => r.net > 0).map(r => ({ name: r.name, amt: r.net }));
+  const debtors = rows.filter(r => r.net < 0).map(r => ({ name: r.name, amt: -r.net }));
+  const out = [];
+  while (creditors.length && debtors.length) {
+    creditors.sort((a, b) => b.amt - a.amt);
+    debtors.sort((a, b) => b.amt - a.amt);
+    const c = creditors[0], d = debtors[0];
+    const pay = Math.min(c.amt, d.amt);
+    out.push({ from: d.name, to: c.name, amount: pay });
+    c.amt -= pay; d.amt -= pay;
+    if (c.amt === 0) creditors.shift();
+    if (d.amt === 0) debtors.shift();
+  }
+  return out;
+}
+
+/** 組出可貼到 LINE 的純文字摘要 */
+function buildSummaryText(result, transfers, expenseCount) {
+  const f = n => n.toLocaleString('en-US');
+  const sign = n => (n > 0 ? '+' : n < 0 ? '-' : '') + f(Math.abs(n));
+  const lines = [];
+  lines.push('【分帳結算】');
+  lines.push(`共 ${expenseCount} 筆消費，總計 ${f(result.total)} 元`);
+  lines.push('');
+  lines.push('▼ 每人明細（墊付／應分攤／淨額）');
+  result.rows.forEach(r => {
+    const tag = r.net > 0 ? '（應收）' : r.net < 0 ? '（應付）' : '（已結清）';
+    lines.push(`${r.name}：墊付 ${f(r.paid)}／應分攤 ${f(r.owed)}／淨額 ${sign(r.net)} ${tag}`);
+  });
+  lines.push('');
+  if (transfers.length) {
+    lines.push(`▼ 轉帳建議（共 ${transfers.length} 筆）`);
+    transfers.forEach(t => lines.push(`${t.from} → ${t.to}：${f(t.amount)} 元`));
+  } else {
+    lines.push('▼ 大家都已結清，不需要轉帳 🎉');
+  }
+  if (result.notes.length) {
+    lines.push('');
+    lines.push('▼ 餘數處理');
+    result.notes.forEach(n => lines.push('・' + n));
+  }
+  return lines.join('\n');
+}
+// ===LOGIC_END===
+
+/* ---------- 狀態與本機儲存 ---------- */
+const STORAGE_KEY = 'smart-split-v1';
+const MAX_AMOUNT = 9999999;       // 單筆金額上限（元），避免超出 JavaScript 可精確計算的範圍
+let state = loadState();          // { members:[{id,name}], expenses:[{id,name,amount,payer,parts:[]}], seq }
+let partSel = {};                 // 表單中「參與者勾選」狀態：{成員id: true/false}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s && Array.isArray(s.members) && Array.isArray(s.expenses)) {
+      // 清掉先前可能已存入的不合理金額（非安全整數、小於等於 0、超過上限）
+      s.expenses = s.expenses.filter(e =>
+        Number.isSafeInteger(e.amount) && e.amount > 0 && e.amount <= MAX_AMOUNT);
+      return s;
+    }
+  } catch (e) { /* 讀取失敗就用空白資料 */ }
+  return { members: [], expenses: [], seq: 1 };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 無痕模式等情況略過 */ }
+}
+
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+// 防止名字含有 HTML 字元造成畫面錯亂
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nameById = id => { const m = state.members.find(x => x.id === id); return m ? m.name : '?'; };
+function setMsg(el, text, type) { el.textContent = text || ''; el.className = 'msg' + (type ? ' ' + type : ''); }
+
+/* ---------- 成員管理 ---------- */
+function addMember() {
+  const input = $('memberName');
+  const name = input.value.trim();
+  if (!name) return setMsg($('memberMsg'), '請輸入名字。', 'err');
+  if (state.members.some(m => m.name === name)) return setMsg($('memberMsg'), `「${name}」已經在名單中了，請換一個名字（例如加上姓氏）。`, 'err');
+  if (state.members.length >= 20) return setMsg($('memberMsg'), '最多 20 位成員。', 'err');
+  const id = state.seq++;
+  state.members.push({ id, name });
+  partSel[id] = true;             // 新成員預設參與分攤
+  input.value = '';
+  setMsg($('memberMsg'), '');
+  saveState(); renderAll();
+  input.focus();
+}
+
+function removeMember(id) {
+  // 已有消費牽涉到這個人時不能直接刪，避免帳目對不上
+  const used = state.expenses.some(e => e.payer === id || e.parts.includes(id));
+  if (used) return setMsg($('memberMsg'), `「${nameById(id)}」已出現在消費紀錄中，請先刪除相關消費再移除成員。`, 'err');
+  state.members = state.members.filter(m => m.id !== id);
+  delete partSel[id];
+  setMsg($('memberMsg'), '');
+  saveState(); renderAll();
+}
+
+/* ---------- 消費紀錄 ---------- */
+function addExpense(ev) {
+  ev.preventDefault();
+  const msg = $('expMsg');
+  const name = $('expName').value.trim();
+  const amountRaw = $('expAmount').value.trim();
+  const amount = Number(amountRaw);
+  const payer = Number($('expPayer').value);
+  const parts = state.members.filter(m => partSel[m.id]).map(m => m.id);
+
+  if (state.members.length < 2) return setMsg(msg, '請先新增至少 2 位成員。', 'err');
+  if (!name) return setMsg(msg, '請輸入消費項目名稱。', 'err');
+  // 只接受純數字（擋掉 1e5、小數點、負號等寫法），並檢查範圍
+  if (!/^\d+$/.test(amountRaw) || amount <= 0) return setMsg(msg, '金額必須是大於 0 的整數。', 'err');
+  if (amount > MAX_AMOUNT) return setMsg(msg, `單筆金額上限為 ${fmt(MAX_AMOUNT)} 元，請確認是否輸入錯誤。`, 'err');
+  if (!payer) return setMsg(msg, '請選擇誰先付錢。', 'err');
+  if (!parts.length) return setMsg(msg, '至少要勾選一位參與分攤的人。', 'err');
+
+  state.expenses.push({ id: state.seq++, name, amount, payer, parts });
+  $('expName').value = '';
+  $('expAmount').value = '';
+  setMsg(msg, `已加入「${name}」。`, 'ok');
+  saveState(); renderAll();
+  $('expName').focus();
+}
+
+function removeExpense(id) {
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  setMsg($('expMsg'), '');
+  saveState(); renderAll();
+}
+
+/* 載入範例資料，方便第一次使用時看效果 */
+function loadDemo() {
+  // 已有資料時，需在 4 秒內再按一次才會覆蓋（不使用 confirm，避免被瀏覽器擋掉）
+  if (state.members.length || state.expenses.length) {
+    return confirmTwice('demo', $('demoBtn'), '再按一次確認覆蓋', doLoadDemo);
+  }
+  doLoadDemo();
+}
+function doLoadDemo() {
+  const A = 1, B = 2, C = 3;
+  state = {
+    members: [{ id: A, name: '小明' }, { id: B, name: '小華' }, { id: C, name: '小美' }],
+    expenses: [
+      { id: 4, name: '民宿住宿', amount: 3000, payer: A, parts: [A, B, C] },
+      { id: 5, name: '晚餐', amount: 1280, payer: B, parts: [A, B, C] },
+      { id: 6, name: '飲料', amount: 100, payer: C, parts: [A, B, C] },
+      { id: 7, name: '租車油錢（小美沒搭）', amount: 1201, payer: A, parts: [A, B] }
+    ],
+    seq: 8
+  };
+  partSel = {};
+  state.members.forEach(m => partSel[m.id] = true);
+  setMsg($('expMsg'), '已載入範例資料。', 'ok');
+  saveState(); renderAll();
+}
+
+/* ---------- 畫面渲染 ---------- */
+function renderMembers() {
+  const box = $('memberChips');
+  if (!state.members.length) { box.innerHTML = '<span class="hint">尚未加入任何成員。</span>'; return; }
+  box.innerHTML = state.members.map(m =>
+    `<span class="chip">${esc(m.name)}<button type="button" data-rm-member="${m.id}" title="移除 ${esc(m.name)}" aria-label="移除 ${esc(m.name)}">×</button></span>`
+  ).join('');
+}
+
+function renderForm() {
+  // 付款人下拉選單（保留原本選的人）
+  const sel = $('expPayer');
+  const prev = sel.value;
+  sel.innerHTML = state.members.length
+    ? state.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')
+    : '<option value="">請先新增成員</option>';
+  if (prev && state.members.some(m => String(m.id) === prev)) sel.value = prev;
+
+  // 參與者勾選（沒設定過的成員預設勾選）
+  state.members.forEach(m => { if (!(m.id in partSel)) partSel[m.id] = true; });
+  $('expParts').innerHTML = state.members.length
+    ? state.members.map(m =>
+        `<label><input type="checkbox" data-part="${m.id}" ${partSel[m.id] ? 'checked' : ''}>${esc(m.name)}</label>`
+      ).join('')
+    : '<span class="hint">新增成員後可在這裡勾選。</span>';
+}
+
+function renderExpenses() {
+  const body = $('expenseBody');
+  if (!state.expenses.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">還沒有消費紀錄</td></tr>';
+    return;
+  }
+  body.innerHTML = state.expenses.map(e => {
+    const allIn = e.parts.length === state.members.length;
+    const who = allIn ? '全部人' : state.members.filter(m => e.parts.includes(m.id)).map(m => esc(m.name)).join('、');
+    return `<tr>
+      <td class="wrap">${esc(e.name)}</td>
+      <td class="num">${fmt(e.amount)}</td>
+      <td>${esc(nameById(e.payer))}</td>
+      <td class="wrap">${who}</td>
+      <td><button type="button" class="danger small" data-rm-exp="${e.id}">刪除</button></td>
+    </tr>`;
+  }).join('');
+}
+
+let lastSummary = '';   // 目前可複製的摘要文字
+
+function renderResults() {
+  const area = $('resultArea');
+  if (!state.expenses.length) {
+    lastSummary = '';
+    area.innerHTML = '<div class="empty">加入第一筆消費後，這裡會自動顯示結算結果。</div>';
+    return;
+  }
+  const result = computeBalances(state.members, state.expenses);
+  const transfers = computeTransfers(result.rows);
+  lastSummary = buildSummaryText(result, transfers, state.expenses.length);
+
+  const netCell = n => n > 0 ? `<span class="pos">+${fmt(n)}（應收）</span>`
+                    : n < 0 ? `<span class="neg">-${fmt(-n)}（應付）</span>`
+                    : '0（已結清）';
+
+  let html = `<p class="hint" style="margin-top:0">共 ${state.expenses.length} 筆消費，總計 <b>${fmt(result.total)}</b> 元</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>成員</th><th class="num">總墊付</th><th class="num">應分攤</th><th class="num">最終淨額</th></tr></thead>
+    <tbody>${result.rows.map(r =>
+      `<tr><td>${esc(r.name)}</td><td class="num">${fmt(r.paid)}</td><td class="num">${fmt(r.owed)}</td><td class="num">${netCell(r.net)}</td></tr>`
+    ).join('')}</tbody>
+  </table></div>`;
+
+  html += `<h3>🔁 最少轉帳建議</h3>`;
+  if (transfers.length) {
+    html += transfers.map(t =>
+      `<div class="transfer"><span><b>${esc(t.from)}</b> → <b>${esc(t.to)}</b></span><span class="amt">${fmt(t.amount)} 元</span></div>`
+    ).join('');
+    html += `<p class="hint">共 ${transfers.length} 筆轉帳即可全部結清。</p>`;
+  } else {
+    html += '<div class="empty">大家都已結清，不需要轉帳 🎉</div>';
+  }
+
+  if (result.notes.length) {
+    html += `<div class="note-box"><b>餘數處理方式：</b>除不盡時不逐人四捨五入（那樣加總會多或少幾元），
+      而是每人先分攤整數部分，剩下的零頭 1 元 1 元分給部分參與者，並優先分給累計多分攤次數最少的人，讓每人的總分攤額盡量相同，確保總額完全對得上。
+      <ul>${result.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+  }
+
+  html += `<div class="actions">
+      <button type="button" id="copyBtn">📋 複製結算結果</button>
+      <span class="msg" id="copyMsg" role="status"></span>
+    </div>
+    <div class="actions" style="margin-top:6px">
+      <button type="button" class="danger small" id="clearBtn">清空全部資料</button>
+    </div>`;
+  area.innerHTML = html;
+}
+
+function renderAll() {
+  renderMembers();
+  renderForm();
+  renderExpenses();
+  renderResults();
+}
+
+/* ---------- 一鍵複製 ---------- */
+function copySummary() {
+  const msg = $('copyMsg');
+  const done = ok => { msg.textContent = ok ? '已複製！' : '複製失敗，請手動選取文字複製。'; msg.className = 'msg ' + (ok ? 'ok' : 'err'); };
+  // 優先使用新版剪貼簿 API，不支援時退回舊方法
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(lastSummary).then(() => done(true), () => fallbackCopy(done));
+  } else {
+    fallbackCopy(done);
+  }
+}
+function fallbackCopy(done) {
+  const ta = document.createElement('textarea');
+  ta.value = lastSummary;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  done(ok);
+}
+
+/**
+ * 「按兩次確認」：第一次按只改變按鈕文字，4 秒內再按一次才真正執行。
+ * 取代 window.confirm（在預覽視窗或內嵌環境中可能被瀏覽器靜默擋掉）。
+ */
+const armed = {};
+function confirmTwice(key, btn, armedText, action) {
+  if (armed[key]) {                       // 第二次按：執行動作
+    clearTimeout(armed[key].timer);
+    btn.textContent = armed[key].orig;
+    delete armed[key];
+    action();
+    return;
+  }
+  const orig = btn.textContent;           // 第一次按：進入待確認狀態
+  btn.textContent = armedText;
+  armed[key] = {
+    orig,
+    timer: setTimeout(() => { btn.textContent = orig; delete armed[key]; }, 4000)
+  };
+}
+
+function clearAll(btn) {
+  confirmTwice('clear', btn, '再按一次確認清空', doClearAll);
+}
+function doClearAll() {
+  state = { members: [], expenses: [], seq: 1 };
+  partSel = {};
+  saveState(); renderAll();
+}
+
+/* ---------- 事件綁定 ---------- */
+$('addMemberBtn').addEventListener('click', addMember);
+$('memberName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addMember(); } });
+$('expenseForm').addEventListener('submit', addExpense);
+$('demoBtn').addEventListener('click', loadDemo);
+$('selAllBtn').addEventListener('click', () => { state.members.forEach(m => partSel[m.id] = true); renderForm(); });
+$('selNoneBtn').addEventListener('click', () => { state.members.forEach(m => partSel[m.id] = false); renderForm(); });
+
+// 事件委派：處理動態產生的按鈕與勾選框
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.rmMember) removeMember(Number(t.dataset.rmMember));
+  else if (t.dataset.rmExp) removeExpense(Number(t.dataset.rmExp));
+  else if (t.id === 'copyBtn') copySummary();
+  else if (t.id === 'clearBtn') clearAll(t);
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.part) partSel[Number(e.target.dataset.part)] = e.target.checked;
+});
+
+// 啟動
+renderAll();
+</script>
+</body>
+</html>
+
+</body></html>
